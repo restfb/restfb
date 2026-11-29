@@ -29,6 +29,7 @@ import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.restfb.exception.FacebookException;
@@ -309,6 +310,40 @@ class DefaultFacebookClientTest {
         assertThat(info.getFullEndpoint()).isEqualTo(pageUrl + "&appsecret_proof=[REDACTED]");
         assertThat(requestor.request.getUrl()).isEqualTo(pageUrl + "&appsecret_proof=" + proof);
       });
+  }
+
+  @ParameterizedTest
+  @CsvSource({ ", false", "client-token, false", "client-token, true" })
+  void instagramTokenExchangeUsesExplicitTokenInQuery(String clientToken, boolean headerAuthorization) {
+    CapturingWebRequestor requestor = new CapturingWebRequestor();
+    requestor.response =
+        new WebRequestor.Response(200, "{\"access_token\":\"long-lived-token\",\"token_type\":\"bearer\"}");
+    DefaultInstagramLoginClient client = new DefaultInstagramLoginClient(clientToken, "client-secret", requestor,
+      new DefaultJsonMapper(), Version.UNVERSIONED);
+    client.setHeaderAuthorization(headerAuthorization);
+
+    AccessToken token = client.obtainExtendedAccessToken("app-id", "exchange-secret", "short-lived+token");
+
+    assertThat(token.getAccessToken()).isEqualTo("long-lived-token");
+    assertThat(requestor.method).isEqualTo("GET");
+    assertThat(requestor.request.getUrl()).isEqualTo("https://graph.instagram.com/access_token");
+    assertThat(requestor.request.getParameters().split("&")).containsExactlyInAnyOrder(
+      "access_token=short-lived%2Btoken", "grant_type=ig_exchange_token", "client_secret=exchange-secret",
+      "fields=access_token%2Cexpires_in%2Ctoken_type", "format=json");
+    assertThat(requestor.request.hasHeaderAccessToken()).isFalse();
+  }
+
+  @Test
+  void instagramTokenExchangeWithoutExplicitTokenUsesClientToken() {
+    CapturingWebRequestor requestor = new CapturingWebRequestor();
+    requestor.response = new WebRequestor.Response(200, "{\"access_token\":\"long-lived-token\"}");
+    DefaultInstagramLoginClient client =
+        new DefaultInstagramLoginClient("client-token", requestor, new DefaultJsonMapper(), Version.UNVERSIONED);
+
+    AccessToken token = client.obtainExtendedAccessToken("app-id", "exchange-secret");
+
+    assertThat(token.getAccessToken()).isEqualTo("long-lived-token");
+    assertThat(requestor.request.getParameters().split("&")).containsOnlyOnce("access_token=client-token");
   }
 
   @Test

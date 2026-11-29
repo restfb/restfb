@@ -1,5 +1,9 @@
 # RestFB Changelog
 
+## Unreleased
+
+* Issue #1632: use the supplied short-lived Instagram access token when exchanging it for a long-lived token.
+
 ## 2026.11.0 (November 27, 2026)
 
 * Issue #1442: introduce `Th*` names for Threads models; the deprecated `Td*` types remain compatible through 2027.
