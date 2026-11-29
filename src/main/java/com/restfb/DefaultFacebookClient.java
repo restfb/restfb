@@ -948,6 +948,16 @@ public class DefaultFacebookClient extends BaseFacebookClient implements Faceboo
       .getBody();
   }
 
+  String makeGetRequestWithQueryAccessToken(String endpoint, String requestAccessToken, Parameter... parameters) {
+    verifyParameterLegality(parameters);
+    Parameter token = Parameter.with(ACCESS_TOKEN_PARAM_NAME, requestAccessToken);
+    String query = encodeParameters(true, parametersWithAdditionalParameter(token, parameters));
+
+    String fullEndpoint = createEndpointForApiCall(endpoint, false, false);
+    WebRequestor.Request request = new WebRequestor.Request(fullEndpoint, null, query, null, diagnosticSecurity);
+    return executeGetRequestWithInfo(request).getResponse().getBody();
+  }
+
   protected Response makeRequestForResponse(String endpoint, Parameter... parameters) {
     return makeRequestWithMetadata(endpoint, parameters).getResponse();
   }
@@ -1232,6 +1242,10 @@ public class DefaultFacebookClient extends BaseFacebookClient implements Faceboo
       }
     }
 
+    return encodeParameters(withJsonParameter, parameters);
+  }
+
+  private String encodeParameters(boolean withJsonParameter, Parameter... parameters) {
     if (withJsonParameter) {
       parameters = parametersWithAdditionalParameter(Parameter.with(FORMAT_PARAM_NAME, "json"), parameters);
     }

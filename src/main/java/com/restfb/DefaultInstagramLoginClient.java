@@ -119,12 +119,18 @@ public class DefaultInstagramLoginClient extends DefaultFacebookClient {
       Parameter.with(REDIRECT_URI, redirectUri));
   }
 
+  /**
+   * {@inheritDoc}
+   * <p>
+   * The Instagram exchange sends the supplied short-lived token as an {@code access_token} query parameter,
+   * independently of the client's authentication settings. Instagram does not require {@code appId} for this exchange.
+   */
   @Override
   public AccessToken obtainExtendedAccessToken(String appId, String appSecret, String accessToken) {
     verifyParameterPresence(APP_SECRET, appSecret);
     verifyParameterPresence("accessToken", accessToken);
 
-    String response = makeRequest("access_token", false, false, null, //
+    String response = makeGetRequestWithQueryAccessToken("/access_token", accessToken, //
       Parameter.with(PARAM_CLIENT_SECRET, appSecret), //
       Parameter.with(GRANT_TYPE, "ig_exchange_token"), //
       Parameter.withFields("access_token,expires_in,token_type"));
