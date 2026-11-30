@@ -1,0 +1,96 @@
+{
+  "object": "page",
+  "entry": [
+    {
+      "id": "12345654332",
+      "messaging": [
+        {
+          "message": {
+            "admin_text": "The customer asked for help with checkout",
+            "handoff_reason": "purchase_intent"
+          }
+        },
+        {
+          "message": {
+            "mid": "mid.with-handoff",
+            "text": "Can you help me place an order?",
+            "admin_text": "The customer asked for help with checkout"
+          }
+        },
+        {
+          "message": {
+            "admin_text": "Handoff without a structured reason"
+          }
+        },
+        {
+          "message": {
+            "mid": "mid.shared-posts",
+            "attachments": [
+              { "type": "post", "payload": { "url": "https://www.facebook.com/example/posts/123" } },
+              { "type": "ig_post", "payload": { "url": "https://www.instagram.com/p/example/" } }
+            ]
+          }
+        },
+        {
+          "message": {
+            "mid": "mid.appointment",
+            "attachments": [
+              { "type": "appointment_booking" }
+            ]
+          }
+        },
+        {
+          "message": {
+            "mid": "mid.link",
+            "text": "See this site",
+            "attachments": [
+              { "type": "fallback", "payload": { "url": "https://example.org/", "title": "Example" } }
+            ]
+          }
+        },
+        {
+          "message": {
+            "mid": "mid.unsupported-share",
+            "attachments": [
+              { "type": "fallback", "payload": null }
+            ]
+          }
+        }
+      ],
+      "standby": [
+        {
+          "message": {
+            "mid": "mid.unsupported-echo",
+            "is_echo": true,
+            "attachments": [
+              {
+                "title": "Legacy Attachment",
+                "url": "https://www.messenger.com/",
+                "type": "fallback",
+                "payload": null
+              }
+            ]
+          }
+        },
+        {
+          "message": {
+            "mid": "mid.media-template",
+            "is_echo": true,
+            "attachments": [
+              {
+                "type": "template",
+                "payload": {
+                  "template_type": "media",
+                  "elements": [
+                    { "media_type": "image", "attachment_id": 1234 },
+                    { "media_type": "video", "attachment_id": 5678 }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

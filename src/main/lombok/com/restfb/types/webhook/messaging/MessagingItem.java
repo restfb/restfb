@@ -144,8 +144,8 @@ public class MessagingItem {
   /**
    * generic access to the inner item.
    *
-   * depending on the inner elements the corresponding element is returned. So you can get an {@link OptinItem},
-   * {@link PostbackItem}, {@link DeliveryItem}, {@link AccountLinkingItem} or {@link MessageItem}
+   * Depending on the inner elements, this can return a {@link MessageItem}, a {@link MessageEditItem}, or another
+   * supported messaging event.
    *
    * @return the inner item.
    */
@@ -210,7 +210,7 @@ public class MessagingItem {
       return reaction;
     }
 
-    return null;
+    return messageEdit;
   }
 
   public boolean isDelivery() {

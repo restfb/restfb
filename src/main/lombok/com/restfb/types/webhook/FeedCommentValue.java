@@ -65,11 +65,10 @@ public class FeedCommentValue extends AbstractFeedPostValue {
    * @return {@code true} if it is a Reply, {@code false}, may be {@code null}
    */
   public Boolean isReply() {
-    if (getPostId() != null && getParentId() != null) {
-      return !getPostId().equals(getParentId());
-    } else {
-      return null;
-    }
+    return isReply(getPostId(), getParentId());
+  }
 
+  static Boolean isReply(String postId, String parentId) {
+    return postId != null && parentId != null ? !postId.equals(parentId) : null;
   }
 }

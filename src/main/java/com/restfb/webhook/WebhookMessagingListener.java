@@ -43,6 +43,12 @@ public interface WebhookMessagingListener {
 
   void message(final MessageItem message, MessagingParticipant recipient, MessagingParticipant sender, Date timestamp);
 
+  /**
+   * Called for a {@code message_edit} notification in the webhook's {@code messaging} list.
+   */
+  default void messageEdit(MessageEditItem edit, MessagingParticipant recipient, MessagingParticipant sender,
+      Date timestamp) {}
+
   void optin(final OptinItem optin, MessagingParticipant recipient, MessagingParticipant sender, Date timestamp);
 
   void passThreadControl(final PassThreadControlItem passThreadControl, MessagingParticipant recipient,
