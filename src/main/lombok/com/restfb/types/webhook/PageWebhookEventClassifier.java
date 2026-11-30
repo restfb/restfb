@@ -83,18 +83,18 @@ final class PageWebhookEventClassifier {
   private static WebhookEvent classifyChange(WebhookEntry entry, Change change) {
     EnumSet<ContentType> content = EnumSet.noneOf(ContentType.class);
     String field = change.getField();
+    JsonObject value = change.getRawObjectValue();
+    String verb = value == null ? null : string(value.get("verb"));
     if (!"feed".equals(field) && !"mention".equals(field) && !"ratings".equals(field) && !"leadgen".equals(field)) {
       ChangeValue mappedValue = change.getValue();
       Kind kind = mappedValue == null || mappedValue instanceof FallBackChangeValue ? Kind.UNKNOWN : Kind.OTHER;
-      return new WebhookEvent(entry, change, kind, Action.UNKNOWN, content, null);
+      return new WebhookEvent(entry, change, kind, Action.UNKNOWN, content, verb);
     }
 
-    JsonObject value = change.getRawObjectValue();
     if (value == null) {
       return new WebhookEvent(entry, change, Kind.UNKNOWN, Action.UNKNOWN, content, null);
     }
 
-    String verb = string(value.get("verb"));
     Action action = feedAction(verb);
     if ("leadgen".equals(field)) {
       // A lead ID identifies a lead created by a form submission. These notifications normally omit the verb.
