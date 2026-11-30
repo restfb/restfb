@@ -115,6 +115,15 @@ class WebhookEventTest extends AbstractJsonMapperTests {
     assertThat(open("feed-status-edited-25").getEvents().get(0).getRawVerb()).isEqualTo("edited");
   }
 
+  @Test
+  void preservesTheRawVerbForAnUnrecognizedPageField() {
+    WebhookEvent event = open("unknown-change-value").getEvents().get(0);
+
+    assertThat(event.getKind()).isEqualTo(Kind.UNKNOWN);
+    assertThat(event.getAction()).isEqualTo(Action.UNKNOWN);
+    assertThat(event.getRawVerb()).isEqualTo("remove");
+  }
+
   @ParameterizedTest
   @CsvSource({ "music, MUSIC", "audio, AUDIO", "future_attachment, UNKNOWN" })
   void classifiesExplicitFeedAttachmentTypes(String type, ContentType contentType) {
