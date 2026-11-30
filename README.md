@@ -47,6 +47,41 @@ Additionally, you can take a look at the integration tests [here](https://github
 There is also the [example project](https://github.com/restfb/restfb-examples) on GitHub. It contains a suite of tools that can be triggered via Maven calls. Additionally, for the fetching and publishing example, you can find
 a JavaFX code sample, that shows how you can use an embedded browser to fetch a user access token.
 
+### Classify Facebook Page webhook events
+
+After mapping the received JSON, use `WebhookObject#getEvents()` to inspect feed changes and Messenger events,
+including standby items:
+
+```java
+import com.restfb.DefaultJsonMapper;
+import com.restfb.types.webhook.WebhookEvent;
+import com.restfb.types.webhook.WebhookObject;
+
+WebhookObject webhook = new DefaultJsonMapper().toJavaObject(json, WebhookObject.class);
+for (WebhookEvent event : webhook.getEvents()) {
+  if (event.getKind() == WebhookEvent.Kind.COMMENT_REPLY && event.getAction() == WebhookEvent.Action.ADD) {
+    System.out.println("New comment reply on page " + event.getEntry().getId());
+  }
+  if (event.getContentTypes().containsAll(
+      java.util.Set.of(WebhookEvent.ContentType.IMAGE, WebhookEvent.ContentType.VIDEO))) {
+    System.out.println("This event includes evidence of both an image and a video.");
+  }
+}
+```
+
+`getChange()` and `getMessagingItem()` give access to the original mapped payload. `getRawVerb()` preserves
+the original Page change verb when available; `edit` and `edited` both classify as `EDIT`. When Meta omits the
+IDs needed to distinguish a top-level comment from a reply, the event is `COMMENT_UNKNOWN_LEVEL`.
+If **Include Values** is disabled, `getChange().getField()` still gives the changed field name, with kind and action
+set to `UNKNOWN`.
+Content types describe what Meta included in the notification. For example, a deleted post can have an empty
+content set. For a more complete view of an accessible post, applications can query the Graph API for `attachments`.
+An attachment explicitly typed as `music` is classified as `MUSIC`; an `audio` attachment is classified as `AUDIO`.
+
+Messenger handoff notices without an underlying message classify as `HANDOFF`. The original message payload
+provides `getAdminText()` and, when available, `getHandoffReason()`. Applications using the existing
+`WebhookMessagingListener` can also override `messageEdit(...)` to receive notifications from the `messaging` list.
+
 ## Sponsors and Backers
 
 You like RestFB and you like to support the development, but you cannot contribute any code? Then we have good news for 

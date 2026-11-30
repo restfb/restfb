@@ -54,6 +54,22 @@ public class MessageItem implements InnerMessagingItem {
   @Facebook
   private String text;
 
+  /**
+   * Business-facing context from a first-party Meta application handing off the conversation.
+   */
+  @Getter
+  @Setter
+  @Facebook("admin_text")
+  private String adminText;
+
+  /**
+   * Optional structured reason for the handoff, such as {@code human_requested}. Meta may add new values.
+   */
+  @Getter
+  @Setter
+  @Facebook("handoff_reason")
+  private String handoffReason;
+
   @Getter
   @Setter
   @Facebook("is_deleted")
@@ -162,5 +178,12 @@ public class MessageItem implements InnerMessagingItem {
    */
   public boolean isReply() {
     return replyTo != null;
+  }
+
+  /**
+   * @return whether this is a handoff notification without an underlying message
+   */
+  public boolean isHandoffOnly() {
+    return (adminText != null || handoffReason != null) && mid == null && text == null;
   }
 }

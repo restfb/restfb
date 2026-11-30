@@ -485,9 +485,31 @@ class WebhookMessagingTest extends AbstractJsonMapperTests {
     MessagingItem messagingItem = entry.getMessaging().get(0);
     MessageEditItem item = messagingItem.getMessageEdit();
     assertNotNull(item);
+    assertSame(item, messagingItem.getItem());
     assertEquals("mid.1457764197618:41d102a3e1ae206a38", item.getMid());
     assertEquals("hello, world!", item.getText());
     assertEquals(37, item.getNumEdit());
+
+    AtomicBoolean found = new AtomicBoolean(false);
+    webhookListener.registerListener(new AbstractWebhookMessagingListener() {
+      @Override
+      public void messageEdit(MessageEditItem edit, MessagingParticipant recipient, MessagingParticipant sender,
+          Date timestamp) {
+        assertSame(item, edit);
+        assertEquals("12345654332", recipient.getId());
+        assertEquals("987654321432", sender.getId());
+        assertEquals(1457764197627L, timestamp.getTime());
+        assertFalse(found.getAndSet(true));
+      }
+
+      @Override
+      public void message(MessageItem message, MessagingParticipant recipient, MessagingParticipant sender,
+          Date timestamp) {
+        fail("A message edit should not trigger the message callback");
+      }
+    });
+    webhookListener.process(webhookObject);
+    assertTrue(found.get());
   }
 
   @Test

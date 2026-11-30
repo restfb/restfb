@@ -107,25 +107,19 @@ public class ChangeValueFactory {
         if (platform == Platform.THREADS) {
           classDefinition = "THREADS_" + field.toUpperCase(Locale.ROOT);
         } else {
-          classDefinition = field.toUpperCase();
-          if (objValue.get("item") != null) {
-            classDefinition += "_" + objValue.get("item").asString().toUpperCase();
-          }
-          if (objValue.get("verb") != null) {
-            classDefinition += "_" + objValue.get("verb").asString().toUpperCase();
-          }
+          classDefinition = field.toUpperCase(Locale.ROOT);
+          classDefinition += discriminator(objValue, "item");
+          classDefinition += discriminator(objValue, "verb");
           if (userObjectVerb != null) {
             classDefinition += "_" + userObjectVerb.name();
           }
-          if (objValue.get("messaging_product") != null) {
-            classDefinition += "_" + objValue.get("messaging_product").asString().toUpperCase();
-          }
+          classDefinition += discriminator(objValue, "messaging_product");
 
           // special handling for permissions
           String verbString =
               (objValue.get("verb") != null && objValue.get("verb").isString()) ? objValue.get("verb").asString() : "";
           if (verbString.equals("granted") || verbString.equals("revoked")) {
-            classDefinition = verbString.toUpperCase();
+            classDefinition = verbString.toUpperCase(Locale.ROOT);
           }
         }
 
@@ -146,6 +140,12 @@ public class ChangeValueFactory {
     }
 
     return null;
+  }
+
+  private static String discriminator(JsonObject object, String name) {
+    JsonValue discriminator = object.get(name);
+    return discriminator != null && discriminator.isString() ? "_" + discriminator.asString().toUpperCase(Locale.ROOT)
+        : "";
   }
 
   enum ChangeValueEnumeration {
