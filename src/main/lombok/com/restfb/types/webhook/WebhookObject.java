@@ -49,6 +49,18 @@ public class WebhookObject {
   @Setter
   private List<WebhookEntry> entryList = new ArrayList<>();
 
+  /**
+   * Classifies the events in a received Facebook Page webhook. Each entry contributes its changes, then its messaging
+   * and standby items, in list order. If an entry supplies only {@code changed_fields}, each field name is reported as
+   * a change of unknown kind and action. This traversal does not imply chronological delivery order. Legacy payloads
+   * without an {@code object} are accepted; other explicit object types yield an empty list.
+   *
+   * @return an unmodifiable list of classified events, including unrecognized items
+   */
+  public List<WebhookEvent> getEvents() {
+    return PageWebhookEventClassifier.classify(this);
+  }
+
   public boolean isAdAccount() {
     return "ad_account".equals(object);
   }

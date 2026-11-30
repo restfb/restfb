@@ -241,6 +241,10 @@ public class Webhook {
         messagingListener.message(messagingItem.getMessage(), messagingItem.getRecipient(), messagingItem.getSender(),
           messagingItem.getTimestamp());
       }
+      if (messagingItem.getMessageEdit() != null) {
+        messagingListener.messageEdit(messagingItem.getMessageEdit(), messagingItem.getRecipient(),
+          messagingItem.getSender(), messagingItem.getTimestamp());
+      }
       if (messagingItem.isOptin()) {
         messagingListener.optin(messagingItem.getOptin(), messagingItem.getRecipient(), messagingItem.getSender(),
           messagingItem.getTimestamp());

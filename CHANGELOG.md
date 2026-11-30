@@ -3,6 +3,9 @@
 ## Unreleased
 
 * Issue #1632: use the supplied short-lived Instagram access token when exchanging it for a long-lived token.
+* Issue #897: classify Facebook Page feed and Messenger webhooks by event kind, action, and detected content types.
+  Include Page mentions, ratings, leads, and Messenger handoff notices; dispatch message edits to messaging listeners.
+  Distinguish music attachments from audio attachments.
 
 ## 2026.11.0 (November 27, 2026)
 

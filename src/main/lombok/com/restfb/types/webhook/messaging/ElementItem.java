@@ -46,6 +46,14 @@ public class ElementItem {
   @Facebook("image_url")
   private String imageUrl;
 
+  /**
+   * The media type of an element in a Messenger media template.
+   */
+  @Getter
+  @Setter
+  @Facebook("media_type")
+  private String mediaType;
+
   @Getter
   @Setter
   @Facebook

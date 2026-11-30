@@ -22,6 +22,7 @@
 package com.restfb.types.webhook.base;
 
 import java.util.Date;
+import java.util.Locale;
 
 import com.restfb.Facebook;
 import com.restfb.JsonMapper;
@@ -54,7 +55,7 @@ public abstract class BaseChangeValue extends ChangeValue {
   @JsonMapper.JsonMappingCompleted
   private void convertVerb() {
     if (verbAsString != null) {
-      verb = Verb.valueOf(verbAsString.toUpperCase());
+      verb = Verb.valueOf(verbAsString.toUpperCase(Locale.ROOT));
     }
   }
 }

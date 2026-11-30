@@ -23,6 +23,8 @@ package com.restfb.types.webhook;
 
 import com.restfb.Facebook;
 import com.restfb.JsonMapper;
+import com.restfb.json.Json;
+import com.restfb.json.JsonObject;
 import com.restfb.types.webhook.messaging.UserVerbValue;
 
 import lombok.Getter;
@@ -63,6 +65,14 @@ public class Change {
 
   @Facebook("value")
   private String rawValue;
+
+  JsonObject getRawObjectValue() {
+    if (value instanceof FallBackChangeValue) {
+      return ((FallBackChangeValue) value).getRawJson();
+    }
+    // The typed value may omit fields provided in the original JSON (such as a nested post).
+    return rawValue != null && rawValue.startsWith("{") ? Json.parse(rawValue).asObject() : null;
+  }
 
   /**
    * Creates the factory used to resolve this change's value. Subclasses can select a different platform without
