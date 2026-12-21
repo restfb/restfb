@@ -22,8 +22,7 @@
     <version.lombok>1.18.46</version.lombok>
     <version.mockito>5.23.0</version.mockito>
     <version.assertj>3.27.7</version.assertj>
-    <version.slf4j>[1.7.32,)</version.slf4j>
-    <version.bundlor>1.1.2.RELEASE</version.bundlor>
+    <version.slf4j>2.0.20</version.slf4j>
     <version.enforcer.maven.plugin>3.6.3</version.enforcer.maven.plugin>
     <version.sonar.maven.plugin>5.7.0.6970</version.sonar.maven.plugin>
     <version.spotless.maven.plugin>3.9.0</version.spotless.maven.plugin>
@@ -462,13 +461,6 @@
       </plugin>
     </plugins>
   </build>
-  <pluginRepositories>
-    <pluginRepository>
-      <id>com.springsource.repository.bundles.external</id>
-      <name>SpringSource Enterprise Bundle Repository - External Bundle Releases</name>
-      <url>https://repository.springsource.com/maven/bundles/external</url>
-    </pluginRepository>
-  </pluginRepositories>
   <profiles>
     <!-- GPG Signature on release -->
     <profile>
