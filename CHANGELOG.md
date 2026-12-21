@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Restrict signed request verification to HMAC-SHA256 and use `MessageDigest.isEqual` to compare signatures.
+* Issue #1728: pin SLF4J to 2.0.20 for builds and tests and remove the obsolete SpringSource plugin repository.
 * Issue #1632: use the supplied short-lived Instagram access token when exchanging it for a long-lived token.
 * Issue #897: classify Facebook Page feed and Messenger webhooks by event kind, action, and detected content types.
   Include Page mentions, ratings, leads, and Messenger handoff notices; dispatch message edits to messaging listeners.
