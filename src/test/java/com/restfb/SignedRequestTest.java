@@ -21,64 +21,82 @@
  */
 package com.restfb;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.failBecauseExceptionWasNotThrown;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Base64;
 import java.util.Date;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.Spy;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.restfb.exception.FacebookSignedRequestParsingException;
 import com.restfb.exception.FacebookSignedRequestVerificationException;
 
-@ExtendWith(MockitoExtension.class)
 class SignedRequestTest {
 
-  @Spy
-  DefaultFacebookClient facebookClient;
+  private static final String SIGNATURE = "uLQw26KrDdDhZA+Cbvhjm1Y5SB1LiUej9tAXWWXhb9s=";
+  private static final String PAYLOAD =
+      "ewogICAib2F1dGhfdG9rZW4iOiAie3VzZXItYWNjZXNzLXRva2VufSIsCiAgICJhbGdvcml0aG0iOiAiSE1BQy1TSEEyNTYiLAogICAiZXhwaXJlcyI6IDEyOTE4NDA0MDAsCiAgICJpc3N1ZWRfYXQiOiAxMjkxODM2ODAwLAogICAidXNlcl9pZCI6ICIyMTg0NzEiCn0=";
+
+  private final DefaultFacebookClient facebookClient = new DefaultFacebookClient(Version.LATEST);
 
   @Test
   void checkSignedRequest_signedRequest() {
-    String signature = "uLQw26KrDdDhZA+Cbvhjm1Y5SB1LiUej9tAXWWXhb9s=";
-    String payload =
-        "ewogICAib2F1dGhfdG9rZW4iOiAie3VzZXItYWNjZXNzLXRva2VufSIsCiAgICJhbGdvcml0aG0iOiAiSE1BQy1TSEEyNTYiLAogICAiZXhwaXJlcyI6IDEyOTE4NDA0MDAsCiAgICJpc3N1ZWRfYXQiOiAxMjkxODM2ODAwLAogICAidXNlcl9pZCI6ICIyMTg0NzEiCn0=";
-
-    Payload payloadObject = facebookClient.parseSignedRequest(signature + "." + payload, "secret", Payload.class);
+    Payload payloadObject = facebookClient.parseSignedRequest(SIGNATURE + "." + PAYLOAD, "secret", Payload.class);
     assertEquals("218471", payloadObject.userId);
     assertEquals("{user-access-token}", payloadObject.oauthToken);
     assertEquals(1_291_840_400, payloadObject.expires.longValue());
     assertEquals(1_291_836_800, payloadObject.issuedAt.longValue());
   }
 
+  @Test
+  void acceptsHmacSha256IgnoringCase() {
+    assertTrue(
+      facebookClient.verifySignedRequest("secret", "hmac-sha256", PAYLOAD, Base64.getDecoder().decode(SIGNATURE)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "HmacSHA256", "HMAC-SHA512", "unknown" })
+  void rejectsUnsupportedAlgorithms(String algorithm) {
+    String request = requestWithPayload("{\"algorithm\":\"" + algorithm + "\"}");
+    assertThatThrownBy(() -> facebookClient.parseSignedRequest(request, "secret", Payload.class))
+      .isInstanceOf(FacebookSignedRequestVerificationException.class)
+      .hasMessage("Unsupported signed request algorithm");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "{}", "{\"algorithm\":null}", "{\"algorithm\":42}", "{\"algorithm\":\"\"}" })
+  void rejectsMissingOrMalformedAlgorithm(String payload) {
+    String request = requestWithPayload(payload);
+    assertThatThrownBy(() -> facebookClient.parseSignedRequest(request, "secret", Payload.class))
+      .isInstanceOf(FacebookSignedRequestParsingException.class);
+  }
+
+  private static String requestWithPayload(String payload) {
+    return SIGNATURE + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(UTF_8));
+  }
+
   @DisplayName("Check signed request exception handling")
-  @ParameterizedTest(name = "{index} ==> check for signedRequest and secret ''{1}''")
+  @ParameterizedTest
   @MethodSource("requestProvider")
   void checkSignedRequest(String signedRequest, String appSecret, String message, Class<? extends Throwable> clazz) {
-    try {
-      facebookClient.parseSignedRequest(signedRequest, appSecret, Payload.class);
-      failBecauseExceptionWasNotThrown(clazz);
-    } catch (Throwable t) {
-      if (clazz.isInstance(t.getClass()))
-        assertThat(t).hasMessageContaining(message);
-    }
+    assertThatThrownBy(() -> facebookClient.parseSignedRequest(signedRequest, appSecret, Payload.class))
+      .isInstanceOf(clazz).hasMessageContaining(message);
   }
 
   private static Stream<Arguments> requestProvider() {
-    String signature = "uLQw26KrDdDhZA+Cbvhjm1Y5SB1LiUej9tAXWWXhb9s=";
-    String payload =
-        "ewogICAib2F1dGhfdG9rZW4iOiAie3VzZXItYWNjZXNzLXRva2VufSIsCiAgICJhbGdvcml0aG0iOiAiSE1BQy1TSEEyNTYiLAogICAiZXhwaXJlcyI6IDEyOTE4NDA0MDAsCiAgICJpc3N1ZWRfYXQiOiAxMjkxODM2ODAwLAogICAidXNlcl9pZCI6ICIyMTg0NzEiCn0=";
-
     return Stream.of(
-      Arguments.of(signature + "." + payload, "wrong_secret", "was made for the app identified by the app secret you",
+      Arguments.of(SIGNATURE + "." + PAYLOAD, "wrong_secret", "was made for the app identified by the app secret you",
+        FacebookSignedRequestVerificationException.class),
+      Arguments.of("AA." + PAYLOAD, "secret", "Signed request verification failed",
         FacebookSignedRequestVerificationException.class),
       Arguments.of("wrongSignedRequest", "secret", "signature and payload strings separated by a '.'",
         FacebookSignedRequestParsingException.class),
