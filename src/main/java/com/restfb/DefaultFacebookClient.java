@@ -33,6 +33,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 
 import java.io.IOException;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.*;
 import java.util.function.Supplier;
@@ -103,6 +104,7 @@ public class DefaultFacebookClient extends BaseFacebookClient implements Faceboo
   protected static final String IDS_PARAM_NAME = "ids";
 
   private static final int MAX_BATCH_SIZE = 50;
+  private static final String SIGNED_REQUEST_MAC = "HmacSHA256";
 
   /**
    * Version of API endpoint.
@@ -765,16 +767,13 @@ public class DefaultFacebookClient extends BaseFacebookClient implements Faceboo
     String urlDecodedPayload = urlDecodeSignedRequestToken(encodedPayload);
     String payload = StringUtils.toString(decodeBase64(urlDecodedPayload));
 
-    // Convert payload to a JsonObject, so we can pull algorithm data out of it
     JsonObject payloadObject = getJsonMapper().toJavaObject(payload, JsonObject.class);
-
-    if (!payloadObject.contains(ALGORITHM)) {
+    JsonValue algorithm = payloadObject.get(ALGORITHM);
+    if (algorithm == null || !algorithm.isString() || isBlank(algorithm.asString())) {
       throw new FacebookSignedRequestParsingException("Unable to detect algorithm used for signed request");
     }
 
-    String algorithm = payloadObject.getString(ALGORITHM, null);
-
-    if (!verifySignedRequest(appSecret, algorithm, encodedPayload, signature)) {
+    if (!verifySignedRequest(appSecret, algorithm.asString(), encodedPayload, signature)) {
       throw new FacebookSignedRequestVerificationException(
         "Signed request verification failed. Are you sure the request was made for the app identified by the app secret you provided?");
     }
@@ -853,7 +852,7 @@ public class DefaultFacebookClient extends BaseFacebookClient implements Faceboo
    * @param appSecret
    *          The secret for the app that can verify this signed request.
    * @param algorithm
-   *          Signature algorithm specified by FB in the decoded payload.
+   *          Algorithm declared in the payload. Only {@code HMAC-SHA256} is supported.
    * @param encodedPayload
    *          The encoded payload used to generate a signature for comparison against the provided {@code signature}.
    * @param signature
@@ -867,16 +866,15 @@ public class DefaultFacebookClient extends BaseFacebookClient implements Faceboo
     verifyParameterPresence("encodedPayload", encodedPayload);
     verifyParameterPresence("signature", signature);
 
-    // Normalize algorithm name...FB calls it differently than Java does
-    if ("HMAC-SHA256".equalsIgnoreCase(algorithm)) {
-      algorithm = "HMACSHA256";
+    if (!"HMAC-SHA256".equalsIgnoreCase(algorithm)) {
+      throw new FacebookSignedRequestVerificationException("Unsupported signed request algorithm");
     }
 
     try {
-      Mac mac = Mac.getInstance(algorithm);
-      mac.init(new SecretKeySpec(toBytes(appSecret), algorithm));
+      Mac mac = Mac.getInstance(SIGNED_REQUEST_MAC);
+      mac.init(new SecretKeySpec(toBytes(appSecret), SIGNED_REQUEST_MAC));
       byte[] payloadSignature = mac.doFinal(toBytes(encodedPayload));
-      return Arrays.equals(signature, payloadSignature);
+      return MessageDigest.isEqual(payloadSignature, signature);
     } catch (Exception e) {
       throw new FacebookSignedRequestVerificationException("Unable to perform signed request verification", e);
     }

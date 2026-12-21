@@ -582,7 +582,7 @@ public interface FacebookClient {
   AccessToken obtainRefreshedExtendedAccessToken();
 
   /**
-   * Parses a signed request and verifies it against your App Secret.
+   * Parses a signed request and verifies it against your App Secret. Only {@code HMAC-SHA256} is supported.
    * <p>
    * See <a href="http://developers.facebook.com/docs/howtos/login/signed-request/">Facebook's signed request
    * documentation</a>.
